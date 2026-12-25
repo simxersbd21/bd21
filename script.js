@@ -162,13 +162,17 @@ let duckSpeechTimer = null;
 function spawnDucks(count = 10) {
   if (!duckTrack) return;
   for (let i = 0; i < count; i++) {
-    const duck = document.createElement("span");
-    duck.className = "duck-burst party-duck-svg";
-    duck.style.bottom = `${4 + Math.floor(Math.random() * 34)}px`;
-    duck.style.animationDelay = `${(i * 0.12).toFixed(2)}s`;
-    duckTrack.appendChild(duck);
+    const wrap = document.createElement("span");
+    wrap.className = "duck-burst-wrap";
+    wrap.style.bottom = `${4 + Math.floor(Math.random() * 34)}px`;
+    wrap.style.animationDelay = `${(i * 0.12).toFixed(2)}s`;
 
-    window.setTimeout(() => duck.remove(), 2900);
+    const duck = document.createElement("span");
+    duck.className = "party-duck-svg";
+    wrap.appendChild(duck);
+
+    duckTrack.appendChild(wrap);
+    window.setTimeout(() => wrap.remove(), 2900);
   }
 }
 
