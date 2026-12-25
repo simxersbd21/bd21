@@ -517,14 +517,13 @@ body {
   font-size: 0.78rem;
   color: var(--ink-muted);
 }
-
-/* ลู่วิ่งฝูงน้องเป็ด 🐣 */
+/* ลู่วิ่งฝูงเป็ดการ์ตูน */
 .duck-track {
   position: relative;
   width: 100%;
-  height: 94px;
+  height: 98px;
   margin-top: 14px;
-  border-top: 1px dashed rgba(20, 40, 75, 0.12);
+  border-top: 1px dashed rgba(20, 40, 75, 0.14);
   overflow: hidden;
   background: rgba(255, 255, 255, 0.35);
   border-radius: 0 0 18px 18px;
@@ -539,76 +538,63 @@ body {
   will-change: left, transform;
 }
 
-/* ตัวน้องเป็ด 🐣 หมวกปาร์ตี้ */
-.party-duck {
-  position: relative;
+/* เป็ดการ์ตูนใส่หมวกปาร์ตี้แบบเดิม */
+.party-duck-svg {
   display: inline-block;
-  font-size: 1.55rem;
-  line-height: 1;
-  animation: duckWaddle 0.7s ease-in-out infinite;
+  width: 36px;
+  height: 42px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 74'%3E%3Cpolygon points='32,3 23,21 41,21' fill='%23EF4444' stroke='%231E293B' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='3' r='4' fill='%23FDE047' stroke='%231E293B' stroke-width='2.5'/%3E%3Cpath d='M18,46 C18,32 46,32 46,46 C55,48 56,60 44,64 C34,68 18,65 14,56 C11,50 14,47 18,46 Z' fill='%23FACC15' stroke='%231E293B' stroke-width='3.2' stroke-linejoin='round'/%3E%3Ccircle cx='33' cy='28' r='12' fill='%23FACC15' stroke='%231E293B' stroke-width='3.2'/%3E%3Cpath d='M43,27 L55,30 L43,34 Z' fill='%23FB923C' stroke='%231E293B' stroke-width='2.8' stroke-linejoin='round'/%3E%3Ccircle cx='36' cy='25' r='2.3' fill='%231E293B'/%3E%3Cpath d='M22,64 L20,71 M36,65 L38,71' stroke='%23FB923C' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  animation: duckWaddle 0.72s ease-in-out infinite;
 }
 
-/* หมวกปาร์ตี้บนหัวน้องเป็ด 🐣 */
-.party-duck::before {
-  content: '▲';
-  position: absolute;
-  top: -8px;
-  left: 4px;
-  font-size: 0.65rem;
-  color: #ff4757;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-  transform: rotate(12deg);
-  z-index: 2;
-}
-
-/* ปรับความเร็วและจังหวะเลนให้วิ่งเยอะ วิ่งแซงกันพริ้วๆ */
-.duck-lane-1 { bottom: 6px; animation: duckPatrol 8.5s linear infinite; }
-.duck-lane-2 { bottom: 28px; animation: duckPatrol 10s linear -1.5s infinite; }
-.duck-lane-3 { bottom: 14px; animation: duckPatrolReverse 9s linear -2s infinite; }
-.duck-lane-4 { bottom: 32px; animation: duckPatrol 7.5s linear -3.5s infinite; }
-.duck-lane-5 { bottom: 8px; animation: duckPatrolReverse 8s linear -1s infinite; }
-.duck-lane-6 { bottom: 24px; animation: duckPatrol 11s linear -5s infinite; }
-.duck-lane-7 { bottom: 12px; animation: duckPatrolReverse 6.5s linear -4s infinite; }
-.duck-lane-8 { bottom: 30px; animation: duckPatrol 9.5s linear -6s infinite; }
+.duck-lane-1 { bottom: 6px; animation: duckPatrol 9s linear infinite; }
+.duck-lane-2 { bottom: 32px; transform: scale(0.86); animation: duckPatrol 11s linear -2s infinite; }
+.duck-lane-3 { bottom: 14px; transform: scale(0.92); animation: duckPatrolReverse 10s linear -1.5s infinite; }
+.duck-lane-4 { bottom: 36px; transform: scale(0.78); animation: duckPatrol 8s linear -3.5s infinite; }
+.duck-lane-5 { bottom: 8px; transform: scale(0.88); animation: duckPatrolReverse 8.5s linear -3s infinite; }
+.duck-lane-6 { bottom: 26px; transform: scale(0.82); animation: duckPatrol 12s linear -5.5s infinite; }
+.duck-lane-7 { bottom: 18px; transform: scale(0.95); animation: duckPatrolReverse 7.2s linear -4s infinite; }
 
 @keyframes duckPatrol {
-  0% { left: -40px; transform: scaleX(1); }
-  49% { left: calc(100% - 30px); transform: scaleX(1); }
-  50% { left: calc(100% - 30px); transform: scaleX(-1); }
-  99% { left: -40px; transform: scaleX(-1); }
-  100% { left: -40px; transform: scaleX(1); }
+  0% { left: -44px; transform: scaleX(1); }
+  49% { left: calc(100% - 14px); transform: scaleX(1); }
+  50% { left: calc(100% - 14px); transform: scaleX(-1); }
+  99% { left: -44px; transform: scaleX(-1); }
+  100% { left: -44px; transform: scaleX(1); }
 }
 
 @keyframes duckPatrolReverse {
-  0% { left: calc(100% + 20px); transform: scaleX(-1); }
+  0% { left: calc(100% + 12px); transform: scaleX(-1); }
   49% { left: 10px; transform: scaleX(-1); }
   50% { left: 10px; transform: scaleX(1); }
-  99% { left: calc(100% + 20px); transform: scaleX(1); }
-  100% { left: calc(100% + 20px); transform: scaleX(-1); }
+  99% { left: calc(100% + 12px); transform: scaleX(1); }
+  100% { left: calc(100% + 12px); transform: scaleX(-1); }
 }
 
 @keyframes duckWaddle {
-  0%, 100% { transform: rotate(-5deg) translateY(0); }
-  50% { transform: rotate(5deg) translateY(-2px); }
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  50% { transform: rotate(6deg) translateY(-2px); }
 }
 
-/* เอฟเฟกต์เป็ดพุ่งเวลาคลิก */
 .duck-burst {
   position: absolute;
   pointer-events: none;
-  animation: duckSprint 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation: duckSprint 2.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
 
 @keyframes duckSprint {
-  0% { transform: translate(-40px, 0) scale(1); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translate(105vw, -6px) scale(1); opacity: 0; }
+  0% { transform: translate(-40px, 0) scale(0.9); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate(108vw, -8px) scale(0.95); opacity: 0; }
 }
 
 .duck-speech {
   position: absolute;
-  bottom: 34px;
+  bottom: 48px;
   left: 50%;
   transform: translateX(-50%);
   background: #1e293b;
@@ -620,7 +606,7 @@ body {
   opacity: 0;
   transition: opacity 0.2s;
   pointer-events: none;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
 }
 
 .duck-speech.is-open { opacity: 1; }
