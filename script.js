@@ -163,13 +163,12 @@ function spawnDucks(count = 10) {
   if (!duckTrack) return;
   for (let i = 0; i < count; i++) {
     const duck = document.createElement("span");
-    duck.className = "duck-burst party-duck";
-    duck.textContent = "🐣";
-    duck.style.bottom = `${4 + Math.floor(Math.random() * 28)}px`;
+    duck.className = "duck-burst party-duck-svg";
+    duck.style.bottom = `${4 + Math.floor(Math.random() * 34)}px`;
     duck.style.animationDelay = `${(i * 0.12).toFixed(2)}s`;
     duckTrack.appendChild(duck);
 
-    window.setTimeout(() => duck.remove(), 2800);
+    window.setTimeout(() => duck.remove(), 2900);
   }
 }
 
