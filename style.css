@@ -538,11 +538,10 @@ body {
   will-change: left, transform;
 }
 
-/* เป็ดการ์ตูนใส่หมวกปาร์ตี้แบบเดิม */
 .party-duck-svg {
   display: inline-block;
-  width: 36px;
-  height: 42px;
+  width: 38px;
+  height: 44px;
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -579,8 +578,9 @@ body {
   50% { transform: rotate(6deg) translateY(-2px); }
 }
 
-.duck-burst {
+.duck-burst-wrap {
   position: absolute;
+  left: -44px;
   pointer-events: none;
   animation: duckSprint 2.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
