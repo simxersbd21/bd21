@@ -101,6 +101,75 @@ if (copyLinkBtn) {
 }
 
 /* =====================================================================
+   Top-Left Music Player: ระหว่างทาง (Good Time) — Official GMMTV RECORDS
+   ===================================================================== */
+const GOOD_TIME_YT_ID = "UmfZEAvsYVE";
+const musicToggleBtn = document.getElementById("musicToggleBtn");
+const musicPanel = document.getElementById("musicPanel");
+const musicFrameWrap = document.getElementById("musicFrameWrap");
+const musicMinimizeBtn = document.getElementById("musicMinimizeBtn");
+const musicStopBtn = document.getElementById("musicStopBtn");
+let musicLoaded = false;
+
+function mountMusicFrame() {
+  if (!musicFrameWrap || musicLoaded) return;
+  const iframe = document.createElement("iframe");
+  iframe.src = `https://www.youtube-nocookie.com/embed/${GOOD_TIME_YT_ID}?autoplay=1&loop=1&playlist=${GOOD_TIME_YT_ID}&rel=0`;
+  iframe.title = "ระหว่างทาง (Good Time) Ost.Good Old Days ร้านซื้อขายความทรงจำ - BRIGHT x Thanaerng";
+  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen = true;
+  musicFrameWrap.innerHTML = "";
+  musicFrameWrap.appendChild(iframe);
+  musicLoaded = true;
+}
+
+function setMusicPanelOpen(open) {
+  if (!musicPanel || !musicToggleBtn) return;
+  musicPanel.classList.toggle("is-open", open);
+  musicToggleBtn.setAttribute("aria-expanded", String(open));
+}
+
+function updateMusicBtnLabel() {
+  if (!musicToggleBtn) return;
+  const label = musicToggleBtn.querySelector(".music-label");
+  musicToggleBtn.classList.toggle("is-playing", musicLoaded);
+  if (label) {
+    label.textContent = musicLoaded ? "กำลังเล่น" : "เปิดเพลง";
+  }
+}
+
+if (musicToggleBtn && musicPanel) {
+  musicToggleBtn.addEventListener("click", () => {
+    const isOpen = musicPanel.classList.contains("is-open");
+    if (!musicLoaded) {
+      mountMusicFrame();
+      setMusicPanelOpen(true);
+      updateMusicBtnLabel();
+      showToast("กำลังเปิดเพลง ระหว่างทาง (Good Time) 🎵", 2200);
+      return;
+    }
+    setMusicPanelOpen(!isOpen);
+  });
+}
+
+if (musicMinimizeBtn) {
+  musicMinimizeBtn.addEventListener("click", () => {
+    // ซ่อนแค่หน้าต่าง ไม่ลบ iframe เพื่อให้เพลงยังเล่นต่อได้
+    setMusicPanelOpen(false);
+  });
+}
+
+if (musicStopBtn) {
+  musicStopBtn.addEventListener("click", () => {
+    if (musicFrameWrap) musicFrameWrap.innerHTML = "";
+    musicLoaded = false;
+    setMusicPanelOpen(false);
+    updateMusicBtnLabel();
+    showToast("ปิดเพลงแล้ว 💛", 1600);
+  });
+}
+
+/* =====================================================================
    Confetti / Fireworks Engine (Canvas)
    ===================================================================== */
 const confettiCanvas = document.getElementById("confettiCanvas");
@@ -1140,7 +1209,55 @@ function openWishModal(index, fireConfetti = false) {
   }
 }
 
+let shuffleTimer = null;
+let isShuffling = false;
+
+function cancelShuffle() {
+  window.clearTimeout(shuffleTimer);
+  shuffleTimer = null;
+  isShuffling = false;
+  if (wishModalRandom) wishModalRandom.disabled = false;
+  if (wishModalPrev) wishModalPrev.disabled = false;
+  if (wishModalNext) wishModalNext.disabled = false;
+}
+
+function renderShuffleCard(sampleWish, stepIndex) {
+  if (!wishModalStage) return;
+  const emojis = ["🎲", "🐣", "💌", "🎂", "✨", "🍎", "🎁"];
+  const card = document.createElement("div");
+  card.className = [
+    "wish-card",
+    "modal-wish-card",
+    "is-shuffling",
+    `paper-${sampleWish.paper || "butter"}`,
+    `washi-${sampleWish.washi || "butter"}`
+  ].join(" ");
+
+  const washi = document.createElement("div");
+  washi.className = "washi-tape";
+  card.appendChild(washi);
+
+  const box = document.createElement("div");
+  box.className = "shuffle-content";
+  const em = document.createElement("span");
+  em.className = "shuffle-emoji";
+  em.textContent = emojis[stepIndex % emojis.length];
+  const lbl = document.createElement("span");
+  lbl.className = "shuffle-label";
+  lbl.textContent = "กำลังสุ่มการ์ด...";
+  const name = document.createElement("span");
+  name.className = "shuffle-name";
+  name.textContent = `จาก ${sampleWish.sender || "ไม่ระบุชื่อ"}`;
+
+  box.append(em, lbl, name);
+  card.appendChild(box);
+
+  wishModalStage.innerHTML = "";
+  wishModalStage.appendChild(card);
+}
+
 function openRandomWish() {
+  if (isShuffling) return;
   if (!wishes.length) {
     showToast("ยังไม่มีการ์ดให้สุ่มเลยน้า 💌");
     return;
@@ -1163,10 +1280,46 @@ function openRandomWish() {
   }
 
   const pick = candidates[Math.floor(Math.random() * candidates.length)];
-  openWishModal(pick.idx, true);
+
+  // ถ้ามีแค่ 1 ใบ หรือผู้ใช้ปิด animation ให้เปิดเลย
+  const reduceMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (wishes.length < 2 || reduceMotion || !wishModal || !wishModalStage) {
+    openWishModal(pick.idx, true);
+    return;
+  }
+
+  isShuffling = true;
+  wishModal.hidden = false;
+  document.body.classList.add("modal-open");
+  if (wishModalCounter) wishModalCounter.textContent = "🎲 กำลังสุ่ม...";
+  if (wishModalReactions) wishModalReactions.innerHTML = "";
+  if (wishModalRandom) wishModalRandom.disabled = true;
+  if (wishModalPrev) wishModalPrev.disabled = true;
+  if (wishModalNext) wishModalNext.disabled = true;
+
+  // จังหวะหมุนช้าลงเรื่อยๆ เพิ่มความลุ้น ~1.25 วินาที
+  const delays = [65, 65, 70, 75, 85, 95, 115, 140, 175, 220];
+  let step = 0;
+
+  function tick() {
+    if (step >= delays.length) {
+      cancelShuffle();
+      openWishModal(pick.idx, true);
+      return;
+    }
+    const randomPreview = wishes[Math.floor(Math.random() * wishes.length)];
+    renderShuffleCard(randomPreview, step);
+    const wait = delays[step];
+    step += 1;
+    shuffleTimer = window.setTimeout(tick, wait);
+  }
+
+  tick();
 }
 
 function closeWishModal() {
+  cancelShuffle();
   if (!wishModal) return;
   wishModal.hidden = true;
   document.body.classList.remove("modal-open");
@@ -1174,14 +1327,15 @@ function closeWishModal() {
 
 if (randomWishBtn) randomWishBtn.addEventListener("click", openRandomWish);
 if (wishModalRandom) wishModalRandom.addEventListener("click", openRandomWish);
-if (wishModalPrev) wishModalPrev.addEventListener("click", () => openWishModal(currentModalIndex - 1, false));
-if (wishModalNext) wishModalNext.addEventListener("click", () => openWishModal(currentModalIndex + 1, false));
+if (wishModalPrev) wishModalPrev.addEventListener("click", () => { cancelShuffle(); openWishModal(currentModalIndex - 1, false); });
+if (wishModalNext) wishModalNext.addEventListener("click", () => { cancelShuffle(); openWishModal(currentModalIndex + 1, false); });
 if (wishModalClose) wishModalClose.addEventListener("click", closeWishModal);
 if (wishModalBackdrop) wishModalBackdrop.addEventListener("click", closeWishModal);
 
 window.addEventListener("keydown", (e) => {
   if (!wishModal || wishModal.hidden) return;
   if (e.key === "Escape") closeWishModal();
+  else if (isShuffling) return;
   else if (e.key === "ArrowLeft") openWishModal(currentModalIndex - 1, false);
   else if (e.key === "ArrowRight") openWishModal(currentModalIndex + 1, false);
 });

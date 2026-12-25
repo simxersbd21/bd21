@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@400;500;600&family=Mali:wght@400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=20261225b" />
+  <link rel="stylesheet" href="style.css?v=20261225d" />
 </head>
 <body>
   <!-- Canvas สำหรับ Confetti / พลุกระดาษสี -->
@@ -32,6 +32,34 @@
     <div class="blob blob-peach"></div>
     <div class="blob blob-apple"></div>
   </div>
+
+  <!-- ปุ่มมุมซ้ายบนสำหรับเปิดเพลง ระหว่างทาง (Good Time) จาก Official YouTube -->
+  <button
+    type="button"
+    id="musicToggleBtn"
+    class="music-btn"
+    aria-expanded="false"
+    aria-controls="musicPanel"
+    aria-label="เปิดเพลง ระหว่างทาง (Good Time)"
+    title="ฟังเพลง ระหว่างทาง (Good Time) — BRIGHT x Thanaerng"
+  >
+    <span class="music-note" aria-hidden="true">🎵</span>
+    <span class="music-label">เปิดเพลง</span>
+  </button>
+
+  <aside class="music-panel" id="musicPanel" aria-label="เครื่องเล่นเพลง ระหว่างทาง (Good Time)">
+    <div class="music-panel-head">
+      <div class="music-title-wrap">
+        <span class="music-song-name">ระหว่างทาง (Good Time)</span>
+        <span class="music-artist">BRIGHT x Thanaerng • GMMTV</span>
+      </div>
+      <div class="music-head-actions">
+        <button type="button" class="music-icon-btn" id="musicMinimizeBtn" title="ซ่อนหน้าต่าง (เพลงยังเล่นต่อ)" aria-label="ซ่อนหน้าต่าง">–</button>
+        <button type="button" class="music-icon-btn music-stop-btn" id="musicStopBtn" title="ปิดเพลง" aria-label="ปิดเพลง">✕</button>
+      </div>
+    </div>
+    <div class="music-frame-wrap" id="musicFrameWrap"></div>
+  </aside>
 
   <!-- ปุ่มมุมขวาบนสำหรับ Copy Link ไปแชร์ให้พี่แชท -->
   <button
@@ -390,7 +418,6 @@
           <button type="button" class="chip-btn" id="refreshWishesBtn" title="ดึงการ์ดล่าสุด">↻ รีเฟรชการ์ด</button>
         </div>
         <h2 class="section-title">บอร์ดรวมการ์ดอวยพร (<span id="wishCount">0</span> ใบ)</h2>
-        <p class="section-desc">กดสุ่มเปิดอ่านการ์ดแบบป๊อปอัป หรือกดที่การ์ดใบไหนก็ได้เพื่อขยายอ่านชัดๆ — การ์ดทั้งหมดยังอยู่บนบอร์ดครบเหมือนเดิม!</p>
         <div class="wall-actions">
           <button type="button" class="btn-primary random-wish-btn" id="randomWishBtn">
             <span>🎲</span>
@@ -439,6 +466,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
 
-  <script src="script.js?v=20261225b" defer></script>
+  <script src="script.js?v=20261225d" defer></script>
 </body>
 </html>

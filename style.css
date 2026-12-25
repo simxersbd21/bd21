@@ -121,6 +121,158 @@ body {
 }
 
 /* =====================================================================
+   Top-Left Music Button & Collapsible Official YouTube Mini Player
+   ===================================================================== */
+.music-btn {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 52;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 6px 20px -8px rgba(46, 37, 34, 0.2);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.music-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: #ffffff;
+  box-shadow: 0 10px 24px -8px rgba(201, 58, 58, 0.22), 0 0 0 3px rgba(255, 217, 74, 0.38);
+}
+
+.music-btn.is-playing {
+  background: var(--butter);
+  border-color: rgba(234, 179, 8, 0.65);
+}
+
+.music-btn.is-playing .music-note {
+  display: inline-block;
+  animation: noteBounce 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes noteBounce {
+  from { transform: rotate(-10deg) scale(1); }
+  to { transform: rotate(10deg) scale(1.15); }
+}
+
+.music-label { display: none; }
+
+.music-panel {
+  position: fixed;
+  top: 62px;
+  left: 14px;
+  z-index: 51;
+  width: min(300px, calc(100vw - 28px));
+  background: rgba(255, 253, 247, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 16px 38px -14px rgba(46, 37, 34, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px) scale(0.94);
+  transform-origin: top left;
+  transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.music-panel.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.music-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.music-title-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.music-song-name {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-artist {
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+
+.music-head-actions {
+  display: inline-flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.music-icon-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(46, 37, 34, 0.12);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.music-icon-btn:hover { background: var(--butter); }
+.music-stop-btn:hover { background: var(--apple-soft); color: var(--apple-red); }
+
+.music-frame-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1f1a19;
+}
+
+.music-frame-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+@media (min-width: 520px) {
+  .music-btn { top: 20px; left: 20px; padding: 0 14px; }
+  .music-label { display: inline; }
+  .music-panel { top: 68px; left: 20px; }
+}
+
+/* =====================================================================
    Top-Right Copy Link Button & Toast
    ===================================================================== */
 .copy-btn {
@@ -1365,6 +1517,61 @@ body {
   white-space: nowrap;
 }
 
+/* Shuffling / Slot-Roll Suspense State */
+.modal-wish-card.is-shuffling {
+  min-height: 280px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: shuffleWobble 0.16s ease-in-out infinite alternate;
+  box-shadow: 0 18px 40px -14px rgba(255, 196, 61, 0.55), 0 0 0 3px rgba(255, 217, 74, 0.45);
+}
+
+@keyframes shuffleWobble {
+  from { transform: rotate(-2.2deg) scale(0.97); }
+  to { transform: rotate(2.2deg) scale(1.015); }
+}
+
+.shuffle-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.shuffle-emoji {
+  font-size: 2.6rem;
+  line-height: 1;
+  animation: shuffleHop 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes shuffleHop {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-8px) scale(1.1); }
+}
+
+.shuffle-label {
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--apple-red);
+}
+
+.shuffle-name {
+  font-family: var(--font-ui);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.72);
+}
+
 body.modal-open {
   overflow: hidden;
 }
@@ -1385,7 +1592,9 @@ body.modal-open {
   .blob,
   .duck-walker,
   .duck-btn,
-  .flame {
+  .flame,
+  .modal-wish-card.is-shuffling,
+  .shuffle-emoji {
     animation: none !important;
   }
 
