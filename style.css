@@ -518,7 +518,7 @@ body {
   color: var(--ink-muted);
 }
 
-/* ลู่วิ่งฝูงเป็ด */
+/* ลู่วิ่งฝูงน้องเป็ด 🐣 */
 .duck-track {
   position: relative;
   width: 100%;
@@ -526,7 +526,7 @@ body {
   margin-top: 14px;
   border-top: 1px dashed rgba(20, 40, 75, 0.12);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.35);
   border-radius: 0 0 18px 18px;
   cursor: pointer;
 }
@@ -539,35 +539,37 @@ body {
   will-change: left, transform;
 }
 
-/* เป็ดหมวกปาร์ตี้ (🐤 + หมวกปาร์ตี้ 🎩) */
+/* ตัวน้องเป็ด 🐣 หมวกปาร์ตี้ */
 .party-duck {
   position: relative;
   display: inline-block;
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   line-height: 1;
-  animation: duckWaddle 0.75s ease-in-out infinite;
+  animation: duckWaddle 0.7s ease-in-out infinite;
 }
 
-/* ใส่หมวกปาร์ตี้แหลมๆ สีแดง/เหลือง บนหัวเป็ด */
+/* หมวกปาร์ตี้บนหัวน้องเป็ด 🐣 */
 .party-duck::before {
   content: '▲';
   position: absolute;
   top: -8px;
-  left: 3px;
+  left: 4px;
   font-size: 0.65rem;
-  color: #ef4444;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
-  transform: rotate(10deg);
+  color: #ff4757;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  transform: rotate(12deg);
+  z-index: 2;
 }
 
-/* ตั้งค่าให้แต่ละตัววิ่งความเร็วและจังหวะไม่เท่ากัน */
-.duck-lane-1 { bottom: 6px; animation: duckPatrol 10s linear infinite; }
-.duck-lane-2 { bottom: 32px; animation: duckPatrol 12s linear -2s infinite; }
-.duck-lane-3 { bottom: 16px; animation: duckPatrolReverse 11s linear -1.5s infinite; }
-.duck-lane-4 { bottom: 26px; animation: duckPatrol 8.5s linear -4s infinite; }
-.duck-lane-5 { bottom: 8px; animation: duckPatrolReverse 9.5s linear -3s infinite; }
-.duck-lane-6 { bottom: 34px; animation: duckPatrol 13s linear -6s infinite; }
-.duck-lane-7 { bottom: 18px; animation: duckPatrolReverse 7.5s linear -5s infinite; }
+/* ปรับความเร็วและจังหวะเลนให้วิ่งเยอะ วิ่งแซงกันพริ้วๆ */
+.duck-lane-1 { bottom: 6px; animation: duckPatrol 8.5s linear infinite; }
+.duck-lane-2 { bottom: 28px; animation: duckPatrol 10s linear -1.5s infinite; }
+.duck-lane-3 { bottom: 14px; animation: duckPatrolReverse 9s linear -2s infinite; }
+.duck-lane-4 { bottom: 32px; animation: duckPatrol 7.5s linear -3.5s infinite; }
+.duck-lane-5 { bottom: 8px; animation: duckPatrolReverse 8s linear -1s infinite; }
+.duck-lane-6 { bottom: 24px; animation: duckPatrol 11s linear -5s infinite; }
+.duck-lane-7 { bottom: 12px; animation: duckPatrolReverse 6.5s linear -4s infinite; }
+.duck-lane-8 { bottom: 30px; animation: duckPatrol 9.5s linear -6s infinite; }
 
 @keyframes duckPatrol {
   0% { left: -40px; transform: scaleX(1); }
@@ -586,15 +588,15 @@ body {
 }
 
 @keyframes duckWaddle {
-  0%, 100% { transform: rotate(-6deg) translateY(0); }
-  50% { transform: rotate(6deg) translateY(-2px); }
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-2px); }
 }
 
-/* เป็ดที่พุ่งเพิ่มเวลาคลิก */
+/* เอฟเฟกต์เป็ดพุ่งเวลาคลิก */
 .duck-burst {
   position: absolute;
   pointer-events: none;
-  animation: duckSprint 2.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation: duckSprint 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
 
 @keyframes duckSprint {
@@ -622,6 +624,13 @@ body {
 }
 
 .duck-speech.is-open { opacity: 1; }
+
+.duck-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
 
 /* =====================================================================
    Part 2: Card Decorator Studio
