@@ -1586,6 +1586,284 @@ body.modal-open {
   }
 }
 
+/* =====================================================================
+   Grand Celebration Upgrade: Bunting, Fairy Lights, Fireworks,
+   Poppable Balloons, Tap Sparkles & Duck Parade Burst
+   ===================================================================== */
+.hero-card {
+  position: relative;
+  padding-top: 44px;
+  border: 2px solid #ffffff;
+  box-shadow: var(--shadow-soft), 0 0 0 4px rgba(255, 217, 74, 0.24), inset 0 2px 0 #ffffff;
+}
+
+.bunting-bar {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  right: -4px;
+  height: 36px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  border-top: 2px solid rgba(74, 52, 34, 0.16);
+  pointer-events: none;
+}
+
+.bunting-flag {
+  width: 26px;
+  height: 26px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  opacity: 0.92;
+  transform-origin: top center;
+  animation: flagSway 3.2s ease-in-out infinite alternate;
+}
+
+.bunting-flag:nth-child(even) { animation-delay: 0.6s; }
+.bf-butter { background: #ffd94a; }
+.bf-apple { background: #e05353; }
+.bf-peach { background: #ffb584; }
+.bf-sky { background: #9bd0ff; }
+
+@keyframes flagSway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+.fairy-light {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: -3px;
+  background: #fff3a1;
+  box-shadow: 0 0 12px 3px rgba(255, 215, 70, 0.9);
+  animation: fairyTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+.fl-2, .fl-5 { background: #ffbfbf; box-shadow: 0 0 12px 3px rgba(255, 110, 110, 0.85); animation-delay: 0.5s; }
+.fl-3, .fl-6 { background: #ffe4a3; animation-delay: 1s; }
+.fl-4, .fl-7 { animation-delay: 0.3s; }
+
+@keyframes fairyTwinkle {
+  from { opacity: 0.45; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1.22); }
+}
+
+.hero-badge-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.age-crown-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #ffd94a, #ffab40);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px -4px rgba(235, 160, 0, 0.55);
+  animation: crownPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes crownPulse {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.07) rotate(2deg); }
+}
+
+.cake-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+
+.btn-fireworks {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: linear-gradient(135deg, #e04f4f 0%, var(--apple-red) 55%, #b82f2f 100%);
+  color: #fffdf7;
+  box-shadow: 0 10px 24px -8px rgba(201, 58, 58, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.btn-fireworks:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 14px 28px -8px rgba(201, 58, 58, 0.72), 0 0 0 4px rgba(255, 217, 74, 0.4);
+}
+
+.btn-fireworks:active { transform: scale(0.96); }
+
+/* Ambient Sparkles */
+.ambient-sparkles {
+  position: absolute;
+  inset: 0;
+}
+
+.amb-item {
+  position: absolute;
+  font-size: 1.5rem;
+  opacity: 0.26;
+  animation: ambDrift 7s ease-in-out infinite;
+}
+
+.amb-1 { top: 14%; left: 6%; font-size: 1.65rem; }
+.amb-2 { top: 26%; right: 7%; font-size: 1.9rem; color: var(--apple-red); animation-delay: 0.8s; }
+.amb-3 { top: 52%; left: 5%; font-size: 1.8rem; animation-delay: 1.6s; }
+.amb-4 { bottom: 20%; left: 11%; font-size: 1.5rem; animation-delay: 1.1s; }
+.amb-5 { top: 38%; right: 13%; font-size: 1.4rem; animation-delay: 2.3s; }
+.amb-6 { bottom: 28%; right: 10%; font-size: 1.5rem; animation-delay: 0.4s; }
+
+@keyframes ambDrift {
+  0%, 100% { transform: translateY(0) rotate(-8deg) scale(1); }
+  50% { transform: translateY(-15px) rotate(10deg) scale(1.12); }
+}
+
+/* Poppable Floating Balloons */
+.balloon-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.party-balloon {
+  position: absolute;
+  bottom: -120px;
+  width: 46px;
+  height: 56px;
+  border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+  background: var(--b-color, #ffd94a);
+  box-shadow:
+    inset -8px -10px 18px rgba(0, 0, 0, 0.08),
+    inset 10px 12px 18px rgba(255, 255, 255, 0.55),
+    0 10px 20px -10px rgba(74, 52, 34, 0.25);
+  animation: balloonRise var(--b-dur, 18s) linear forwards;
+  transition: transform 0.14s ease;
+}
+
+.party-balloon::before {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 7px;
+  background: inherit;
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+
+.party-balloon::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1.5px;
+  height: 44px;
+  background: rgba(74, 52, 34, 0.28);
+  transform: translateX(-50%) rotate(4deg);
+  pointer-events: none;
+}
+
+.party-balloon:hover { transform: scale(1.12); }
+
+@keyframes balloonRise {
+  0% { transform: translateY(0) translateX(0) rotate(-4deg); opacity: 0.92; }
+  25% { transform: translateY(-30vh) translateX(18px) rotate(5deg); }
+  50% { transform: translateY(-62vh) translateX(-14px) rotate(-5deg); }
+  75% { transform: translateY(-94vh) translateX(16px) rotate(4deg); }
+  100% { transform: translateY(-130vh) translateX(-10px) rotate(-4deg); opacity: 0.85; }
+}
+
+.pop-word {
+  position: fixed;
+  z-index: 96;
+  pointer-events: none;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--apple-red);
+  text-shadow: 0 2px 0 #ffffff, 0 6px 14px rgba(255, 180, 0, 0.45);
+  animation: popWordFloat 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes popWordFloat {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+  40% { opacity: 1; transform: translate(-50%, -95%) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -145%) scale(1); }
+}
+
+/* Tap Sparkles */
+.tap-sparkle {
+  position: fixed;
+  z-index: 94;
+  pointer-events: none;
+  font-size: 1rem;
+  animation: tapBurst 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tapBurst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(28deg); }
+}
+
+/* Duck Parade Burst */
+.duck-track {
+  cursor: pointer;
+}
+
+.duck-track-hint {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.duck-burst-wrap {
+  position: absolute;
+  left: -60px;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 2;
+  animation: duckParadeRun 3.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.duck-burst-wrap svg {
+  width: 100%;
+  height: 100%;
+  animation: duckWaddle 0.42s ease-in-out infinite;
+  filter: drop-shadow(0 4px 6px rgba(74, 52, 34, 0.2));
+}
+
+@keyframes duckParadeRun {
+  0% { transform: translateX(0); opacity: 0; }
+  8% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(calc(100vw + 120px)); opacity: 0; }
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   body,
@@ -1593,6 +1871,12 @@ body.modal-open {
   .duck-walker,
   .duck-btn,
   .flame,
+  .bunting-flag,
+  .fairy-light,
+  .age-crown-badge,
+  .amb-item,
+  .party-balloon,
+  .duck-burst-wrap,
   .modal-wish-card.is-shuffling,
   .shuffle-emoji {
     animation: none !important;

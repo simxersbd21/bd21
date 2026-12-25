@@ -20,18 +20,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@400;500;600&family=Mali:wght@400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=20261225d" />
+  <link rel="stylesheet" href="style.css?v=20261225e" />
 </head>
 <body>
   <!-- Canvas สำหรับ Confetti / พลุกระดาษสี -->
   <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-  <!-- พื้นหลัง Gradient พาสเทลเคลื่อนไหวเบาๆ -->
+  <!-- พื้นหลัง Gradient พาสเทลเคลื่อนไหวเบาๆ + ของตกแต่งลอยเบาๆ -->
   <div class="bg-canvas" aria-hidden="true">
     <div class="blob blob-butter"></div>
     <div class="blob blob-peach"></div>
     <div class="blob blob-apple"></div>
+    <div class="ambient-sparkles">
+      <span class="amb-item amb-1">✨</span>
+      <span class="amb-item amb-2">♪</span>
+      <span class="amb-item amb-3">🐣</span>
+      <span class="amb-item amb-4">🍎</span>
+      <span class="amb-item amb-5">⭐</span>
+      <span class="amb-item amb-6">💛</span>
+    </div>
   </div>
+
+  <!-- เลเยอร์ลูกโป่งพาสเทลกดจิ้มแตกได้ -->
+  <div class="balloon-layer" id="balloonLayer" aria-hidden="true"></div>
 
   <!-- ปุ่มมุมซ้ายบนสำหรับเปิดเพลง ระหว่างทาง (Good Time) จาก Official YouTube -->
   <button
@@ -94,10 +105,30 @@
          ส่วนที่ 1: Hero & Interactive Playground
          =================================================== -->
     <header class="hero-card fade-in-up" style="--delay: 0ms;">
-      <div class="hero-pill">
-        <span>🎉</span>
-        <span>6 January • 21st Birthday</span>
-        <span>🐣</span>
+      <!-- ธงราวปาร์ตี้ + ไฟประดับ Fairy Lights -->
+      <div class="bunting-bar" aria-hidden="true">
+        <span class="fairy-light fl-1"></span>
+        <span class="bunting-flag bf-butter"></span>
+        <span class="fairy-light fl-2"></span>
+        <span class="bunting-flag bf-apple"></span>
+        <span class="fairy-light fl-3"></span>
+        <span class="bunting-flag bf-peach"></span>
+        <span class="fairy-light fl-4"></span>
+        <span class="bunting-flag bf-sky"></span>
+        <span class="fairy-light fl-5"></span>
+        <span class="bunting-flag bf-butter"></span>
+        <span class="fairy-light fl-6"></span>
+        <span class="bunting-flag bf-apple"></span>
+        <span class="fairy-light fl-7"></span>
+      </div>
+
+      <div class="hero-badge-row">
+        <span class="hero-pill">
+          <span>🎉</span>
+          <span>6 January • 21st Birthday</span>
+          <span>🐣</span>
+        </span>
+        <span class="age-crown-badge">🎂 21st</span>
       </div>
 
       <h1 class="hero-title">
@@ -190,15 +221,22 @@
           </svg>
         </div>
 
-        <button type="button" id="blowBtn" class="btn-primary cake-btn">
-          <span id="blowBtnIcon">💨</span>
-          <span id="blowBtnText">เป่าเทียนวันเกิด!</span>
-        </button>
+        <div class="cake-btn-row">
+          <button type="button" id="blowBtn" class="btn-primary cake-btn">
+            <span id="blowBtnIcon">💨</span>
+            <span id="blowBtnText">เป่าเทียนวันเกิด!</span>
+          </button>
+          <button type="button" id="fireworksBtn" class="btn-fireworks">
+            <span>🎆</span>
+            <span>จุดพลุฉลอง 21 ขวบ!</span>
+          </button>
+        </div>
         <p class="cake-hint" id="cakeHint">กดที่เปลวไฟหรือปุ่มด้านบนเพื่อเป่าเทียน 🎂</p>
       </div>
 
-      <!-- น้องเป็ดเดินเล่น / กดทักทายได้ -->
-      <div class="duck-track" aria-label="น้องเป็ดเดินเล่น กดทักทายได้">
+      <!-- น้องเป็ดเดินเล่น / กดทักทายได้ / แตะที่รางปล่อยฝูงเป็ดวิ่ง -->
+      <div class="duck-track" id="duckTrack" title="แตะที่รางเพื่อปล่อยฝูงเป็ดวิ่ง!" aria-label="น้องเป็ดเดินเล่น กดทักทายหรือแตะรางปล่อยฝูงเป็ดได้">
+        <span class="duck-track-hint" aria-hidden="true">แตะที่รางเพื่อปล่อยฝูงเป็ดวิ่ง 🐣</span>
         <div class="duck-walker" id="duckWalker">
           <span class="duck-speech" id="duckSpeech" role="status" aria-live="polite">ก๊าบ! กดทักทายเราได้นะ</span>
           <button type="button" class="duck-btn" id="duckBtn" aria-label="กดเล่นกับน้องเป็ด">
@@ -466,6 +504,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
 
-  <script src="script.js?v=20261225d" defer></script>
+  <script src="script.js?v=20261225e" defer></script>
 </body>
 </html>

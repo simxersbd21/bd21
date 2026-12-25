@@ -224,9 +224,15 @@ function animateConfetti() {
     confettiCtx.save();
     confettiCtx.globalAlpha = p.alpha;
     confettiCtx.translate(p.x, p.y);
-    confettiCtx.rotate((p.rotation * Math.PI) / 180);
     confettiCtx.fillStyle = p.color;
-    if (p.shape === "rect") {
+    if (p.shape === "spark") {
+      confettiCtx.shadowBlur = 10;
+      confettiCtx.shadowColor = p.color;
+      confettiCtx.beginPath();
+      confettiCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+      confettiCtx.fill();
+    } else if (p.shape === "rect") {
+      confettiCtx.rotate((p.rotation * Math.PI) / 180);
       confettiCtx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
     } else {
       confettiCtx.beginPath();
@@ -242,6 +248,84 @@ function animateConfetti() {
   } else {
     confettiRaf = null;
   }
+}
+
+const REDUCE_MOTION =
+  Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+function launchFireworkBurst(x, y, count = 42) {
+  if (!confettiCtx || REDUCE_MOTION) return;
+  const palette = ["#FFD94A", "#FFF3A1", "#D94B4B", "#FF9E80", "#FFE5EC", "#9BD0FF", "#FFFFFF"];
+  const baseColor = palette[Math.floor(Math.random() * palette.length)];
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+    const speed = 3 + Math.random() * 5.6;
+    confettiParticles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: 3.4 + Math.random() * 2.8,
+      color: i % 3 === 0 ? "#FFD94A" : baseColor,
+      rotation: 0,
+      vr: 0,
+      gravity: 0.06,
+      alpha: 1,
+      shape: "spark"
+    });
+  }
+  if (!confettiRaf) animateConfetti();
+}
+
+function fireGrandFireworks() {
+  if (REDUCE_MOTION) {
+    showToast("Happy 21st Birthday, Sim Xers! 🎆🎂", 2400);
+    return;
+  }
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const spots = [
+    [w * 0.22, h * 0.26, 0],
+    [w * 0.78, h * 0.24, 220],
+    [w * 0.5, h * 0.2, 420],
+    [w * 0.34, h * 0.4, 680],
+    [w * 0.68, h * 0.36, 860]
+  ];
+  spots.forEach(([x, y, delay]) => {
+    window.setTimeout(() => {
+      launchFireworkBurst(x, y, 46);
+      launchConfetti(x, y, 26);
+    }, delay);
+  });
+  showToast("Happy 21st Birthday Sim Xers!! 🎆🎉🐣", 2600);
+}
+
+/* =====================================================================
+   Web Audio Music-Box Sparkle Chime (เสียงประกายวิ้งตอนเป่าเทียน)
+   ===================================================================== */
+function playCandleChime() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  try {
+    const ctx = new AudioCtx();
+    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51]; // C5 E5 G5 B5 C6 E6
+    notes.forEach((freq, i) => {
+      const t = ctx.currentTime + i * 0.075;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.11, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.58);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.6);
+    });
+    window.setTimeout(() => {
+      if (typeof ctx.close === "function") ctx.close().catch(() => {});
+    }, 1500);
+  } catch {}
 }
 
 /* =====================================================================
@@ -303,11 +387,12 @@ updateCountdown();
 window.setInterval(updateCountdown, 1000);
 
 /* =====================================================================
-   Part 1B: Blowable Birthday Cake (21)
+   Part 1B: Blowable Birthday Cake (21) + Fireworks Button + Chime
    ===================================================================== */
 const cakeStage = document.getElementById("cakeStage");
 const candleFlames = document.getElementById("candleFlames");
 const blowBtn = document.getElementById("blowBtn");
+const fireworksBtn = document.getElementById("fireworksBtn");
 const blowBtnIcon = document.getElementById("blowBtnIcon");
 const blowBtnText = document.getElementById("blowBtnText");
 const cakeHint = document.getElementById("cakeHint");
@@ -330,10 +415,12 @@ function toggleCandles() {
     if (blowBtnText) blowBtnText.textContent = "จุดเทียนใหม่";
     if (cakeHint) cakeHint.textContent = "สุขสันต์วันเกิดอายุครบ 21 ปีนะน้องซิม! ขอพรได้เลย ✨";
 
+    playCandleChime();
     const rect = cakeStage.getBoundingClientRect();
-    launchConfetti(rect.left + rect.width / 2, rect.top + 30, 110);
-    window.setTimeout(() => launchConfetti(rect.left + rect.width * 0.25, rect.top + 50, 45), 220);
-    window.setTimeout(() => launchConfetti(rect.left + rect.width * 0.75, rect.top + 50, 45), 340);
+    launchFireworkBurst(rect.left + rect.width / 2, rect.top + 20, 44);
+    launchConfetti(rect.left + rect.width / 2, rect.top + 30, 100);
+    window.setTimeout(() => launchFireworkBurst(rect.left + rect.width * 0.2, rect.top + 40, 32), 200);
+    window.setTimeout(() => launchFireworkBurst(rect.left + rect.width * 0.8, rect.top + 40, 32), 340);
   } else {
     cakeStage.classList.remove("is-blown", "is-smoking");
     if (blowBtnIcon) blowBtnIcon.textContent = "💨";
@@ -344,10 +431,12 @@ function toggleCandles() {
 
 if (blowBtn) blowBtn.addEventListener("click", toggleCandles);
 if (candleFlames) candleFlames.addEventListener("click", toggleCandles);
+if (fireworksBtn) fireworksBtn.addEventListener("click", fireGrandFireworks);
 
 /* =====================================================================
-   Part 1C: Walking / Clickable Duck
+   Part 1C: Walking / Clickable Duck + Duck Parade Burst
    ===================================================================== */
+const duckTrack = document.getElementById("duckTrack");
 const duckWalker = document.getElementById("duckWalker");
 const duckBtn = document.getElementById("duckBtn");
 const duckSpeech = document.getElementById("duckSpeech");
@@ -361,6 +450,37 @@ const duckMessages = [
 ];
 let duckSpeechTimer = null;
 
+function createPartyDuckSvg() {
+  return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <path d="M40 24c0-5-4-9-9-9s-9 4-9 9c0 2.1.7 4 1.9 5.5C17 31.2 12 36.1 12 42c0 5.5 7 9 18 9 12 0 18-4 18-11 0-4.2-2.5-7.4-6.3-8.9.2-.7.3-1.4.3-2.1z" fill="#FFD94A" stroke="#2E2522" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M39 24.5c2.6-.3 6.2.4 6.5 2.5.3 2-3.4 2.7-6.5 2.1" fill="#FF9E64" stroke="#2E2522" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="34.5" cy="22.5" r="2.2" fill="#2E2522"/>
+    <path d="M25 16l6-9 5 9z" fill="#D94B4B" stroke="#2E2522" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="31" cy="6.5" r="2.4" fill="#FFE270" stroke="#2E2522" stroke-width="1.6"/>
+  </svg>`;
+}
+
+function spawnDuckParade(count = 7) {
+  if (!duckTrack || REDUCE_MOTION) return;
+  for (let i = 0; i < count; i++) {
+    const wrap = document.createElement("span");
+    wrap.className = "duck-burst-wrap";
+    wrap.style.bottom = `${4 + Math.floor(Math.random() * 26)}px`;
+    wrap.style.animationDelay = `${(i * 0.17).toFixed(2)}s`;
+    wrap.innerHTML = createPartyDuckSvg();
+    duckTrack.appendChild(wrap);
+    window.setTimeout(() => wrap.remove(), 4200 + i * 180);
+  }
+  showToast("ปล่อยฝูงเป็ดให้น้องซิมวิ่งแล้ว! 🐣🎉", 2000);
+}
+
+if (duckTrack) {
+  duckTrack.addEventListener("click", (e) => {
+    if (e.target.closest("#duckBtn")) return;
+    spawnDuckParade(7);
+  });
+}
+
 // เช็กทิศทางเดินเพื่อให้ข้อความในฟองคำพูดไม่กลับด้าน
 if (duckWalker) {
   window.setInterval(() => {
@@ -371,7 +491,8 @@ if (duckWalker) {
 }
 
 if (duckBtn && duckSpeech) {
-  duckBtn.addEventListener("click", () => {
+  duckBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
     const msg = duckMessages[Math.floor(Math.random() * duckMessages.length)];
     duckSpeech.textContent = msg;
     duckSpeech.classList.add("is-open");
@@ -388,6 +509,84 @@ if (duckBtn && duckSpeech) {
     }, 2400);
   });
 }
+
+/* =====================================================================
+   Part 1D: Poppable Balloons & Tap Sparkles + Welcome Fireworks Salute
+   ===================================================================== */
+const balloonLayer = document.getElementById("balloonLayer");
+const BALLOON_COLORS = [
+  "radial-gradient(circle at 35% 30%, #fff3a1 0%, #ffd94a 65%, #e5a800 100%)",
+  "radial-gradient(circle at 35% 30%, #ffd9d9 0%, #e45c5c 68%, #b32f2f 100%)",
+  "radial-gradient(circle at 35% 30%, #fff1e6 0%, #ffbe94 68%, #e08d58 100%)",
+  "radial-gradient(circle at 35% 30%, #e8f5ff 0%, #9bd0ff 68%, #5998d6 100%)"
+];
+const POP_WORDS = ["POP! 🎉", "HBD! 🎂", "21st! ✨", "ก๊าบ! 🐣", "LOVE! 💛"];
+
+function showPopWord(x, y) {
+  const el = document.createElement("span");
+  el.className = "pop-word";
+  el.textContent = POP_WORDS[Math.floor(Math.random() * POP_WORDS.length)];
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  document.body.appendChild(el);
+  window.setTimeout(() => el.remove(), 900);
+}
+
+function spawnBalloon() {
+  if (!balloonLayer || REDUCE_MOTION) return;
+  if (balloonLayer.childElementCount >= 5) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "party-balloon";
+  btn.setAttribute("aria-label", "กดจิ้มลูกโป่ง");
+  const sideLeft = Math.random() > 0.5;
+  btn.style.left = `${sideLeft ? 2 + Math.random() * 10 : 88 + Math.random() * 8}%`;
+  btn.style.setProperty("--b-color", BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)]);
+  btn.style.setProperty("--b-dur", `${16 + Math.random() * 8}s`);
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    btn.remove();
+    launchConfetti(cx, cy, 30);
+    launchFireworkBurst(cx, cy, 20);
+    showPopWord(cx, cy);
+  });
+  btn.addEventListener("animationend", () => btn.remove());
+  balloonLayer.appendChild(btn);
+}
+
+if (!REDUCE_MOTION) {
+  spawnBalloon();
+  window.setTimeout(spawnBalloon, 1800);
+  window.setInterval(spawnBalloon, 3800);
+  window.setTimeout(() => {
+    launchFireworkBurst(window.innerWidth * 0.25, window.innerHeight * 0.24, 34);
+    launchFireworkBurst(window.innerWidth * 0.75, window.innerHeight * 0.24, 34);
+    launchConfetti(window.innerWidth / 2, window.innerHeight * 0.2, 46);
+  }, 600);
+}
+
+document.addEventListener("pointerdown", (e) => {
+  if (REDUCE_MOTION) return;
+  if (e.target.closest("button, a, input, textarea, .modal-dialog, .music-panel, .duck-track, .wish-card")) return;
+  const icons = ["✨", "💛", "🐣", "♪", "🍎"];
+  for (let i = 0; i < 4; i++) {
+    const sp = document.createElement("span");
+    sp.className = "tap-sparkle";
+    sp.textContent = icons[Math.floor(Math.random() * icons.length)];
+    sp.style.left = `${e.clientX}px`;
+    sp.style.top = `${e.clientY}px`;
+    const ang = (Math.PI * 2 * i) / 4 + Math.random() * 0.6;
+    const dist = 24 + Math.random() * 26;
+    sp.style.setProperty("--dx", `${Math.cos(ang) * dist}px`);
+    sp.style.setProperty("--dy", `${Math.sin(ang) * dist}px`);
+    document.body.appendChild(sp);
+    window.setTimeout(() => sp.remove(), 750);
+  }
+});
 
 /* =====================================================================
    Part 2: Card Decorator Studio (Live Preview + Drag & Drop Stickers)
