@@ -548,14 +548,13 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 74'%3E%3Cpolygon points='32,3 23,21 41,21' fill='%23EF4444' stroke='%231E293B' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='3' r='4' fill='%23FDE047' stroke='%231E293B' stroke-width='2.5'/%3E%3Cpath d='M18,46 C18,32 46,32 46,46 C55,48 56,60 44,64 C34,68 18,65 14,56 C11,50 14,47 18,46 Z' fill='%23FACC15' stroke='%231E293B' stroke-width='3.2' stroke-linejoin='round'/%3E%3Ccircle cx='33' cy='28' r='12' fill='%23FACC15' stroke='%231E293B' stroke-width='3.2'/%3E%3Cpath d='M43,27 L55,30 L43,34 Z' fill='%23FB923C' stroke='%231E293B' stroke-width='2.8' stroke-linejoin='round'/%3E%3Ccircle cx='36' cy='25' r='2.3' fill='%231E293B'/%3E%3Cpath d='M22,64 L20,71 M36,65 L38,71' stroke='%23FB923C' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E");
   animation: duckWaddle 0.72s ease-in-out infinite;
 }
-
-.duck-lane-1 { bottom: 6px; animation: duckPatrol 9s linear infinite; }
-.duck-lane-2 { bottom: 32px; transform: scale(0.86); animation: duckPatrol 11s linear -2s infinite; }
-.duck-lane-3 { bottom: 14px; transform: scale(0.92); animation: duckPatrolReverse 10s linear -1.5s infinite; }
-.duck-lane-4 { bottom: 36px; transform: scale(0.78); animation: duckPatrol 8s linear -3.5s infinite; }
-.duck-lane-5 { bottom: 8px; transform: scale(0.88); animation: duckPatrolReverse 8.5s linear -3s infinite; }
-.duck-lane-6 { bottom: 26px; transform: scale(0.82); animation: duckPatrol 12s linear -5.5s infinite; }
-.duck-lane-7 { bottom: 18px; transform: scale(0.95); animation: duckPatrolReverse 7.2s linear -4s infinite; }
+.duck-lane-1 { bottom: 6px; animation: duckPatrol 18s linear infinite; }
+.duck-lane-2 { bottom: 32px; animation: duckPatrol 22s linear -4s infinite; }
+.duck-lane-3 { bottom: 14px; animation: duckPatrolReverse 20s linear -3s infinite; }
+.duck-lane-4 { bottom: 36px; animation: duckPatrol 16s linear -7s infinite; }
+.duck-lane-5 { bottom: 8px; animation: duckPatrolReverse 17s linear -5s infinite; }
+.duck-lane-6 { bottom: 26px; animation: duckPatrol 24s linear -10s infinite; }
+.duck-lane-7 { bottom: 18px; animation: duckPatrolReverse 15s linear -8s infinite; }
 
 @keyframes duckPatrol {
   0% { left: -44px; transform: scaleX(1); }
