@@ -867,6 +867,17 @@ function renderWishWall() {
       layer.appendChild(sp);
     });
     card.appendChild(layer);
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", `เปิดอ่านการ์ดจาก ${wish.sender || "ไม่ระบุชื่อ"}`);
+    const wishIndex = wishes.indexOf(wish);
+    card.addEventListener("click", () => openWishModal(wishIndex, false));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openWishModal(wishIndex, false);
+      }
+    });
 
     // Reaction Bar
     const bar = document.createElement("div");
@@ -896,6 +907,10 @@ function renderWishWall() {
     item.append(card, bar);
     wishBoard.appendChild(item);
   });
+
+  if (typeof renderModalReactions === "function" && wishModal && !wishModal.hidden && currentModalIndex >= 0) {
+    renderModalReactions();
+  }
 }
 
 async function handleReaction(wishId, key) {
@@ -997,6 +1012,179 @@ if (submitCardBtn) {
     if (wall) wall.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
+
+/* =====================================================================
+   Part 3B: Random Card Popup / Spotlight Mode (ไม่ลบการ์ดออกจาก Wish Wall)
+   ===================================================================== */
+const randomWishBtn = document.getElementById("randomWishBtn");
+const wishModal = document.getElementById("wishModal");
+const wishModalBackdrop = document.getElementById("wishModalBackdrop");
+const wishModalClose = document.getElementById("wishModalClose");
+const wishModalCounter = document.getElementById("wishModalCounter");
+const wishModalStage = document.getElementById("wishModalStage");
+const wishModalReactions = document.getElementById("wishModalReactions");
+const wishModalPrev = document.getElementById("wishModalPrev");
+const wishModalRandom = document.getElementById("wishModalRandom");
+const wishModalNext = document.getElementById("wishModalNext");
+
+let currentModalIndex = -1;
+const seenRandomIds = new Set();
+
+function renderModalReactions() {
+  if (!wishModalReactions) return;
+  const wish = wishes[currentModalIndex];
+  if (!wish) return;
+  const reactedMap = getLocalReactedMap();
+  const reactionDefs = [
+    { key: "heart", emoji: "❤️" },
+    { key: "duck", emoji: "🐣" },
+    { key: "cake", emoji: "🎂" }
+  ];
+
+  wishModalReactions.innerHTML = "";
+  const rGroup = document.createElement("div");
+  rGroup.className = "reaction-group";
+
+  reactionDefs.forEach((def) => {
+    const rKey = `${wish.id}:${def.key}`;
+    const isReacted = Boolean(reactedMap[rKey]);
+    const count = (wish.reactions && wish.reactions[def.key]) || 0;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "react-btn" + (isReacted ? " is-reacted" : "");
+    btn.textContent = `${def.emoji} ${count}`;
+    btn.setAttribute("aria-label", `ส่งรีแอคชัน ${def.emoji}`);
+    btn.addEventListener("click", () => handleReaction(wish.id, def.key));
+    rGroup.appendChild(btn);
+  });
+
+  const dateEl = document.createElement("span");
+  dateEl.className = "wish-date";
+  dateEl.textContent = wish.createdAt ? formatThaiDate(wish.createdAt) : "";
+  wishModalReactions.append(rGroup, dateEl);
+}
+
+function openWishModal(index, fireConfetti = false) {
+  if (!wishModal || !wishModalStage || !wishes.length) {
+    showToast("ยังไม่มีการ์ดให้เปิดอ่านเลยน้า 💌");
+    return;
+  }
+
+  const total = wishes.length;
+  currentModalIndex = ((index % total) + total) % total;
+  const wish = wishes[currentModalIndex];
+  if (wish && wish.id != null) {
+    seenRandomIds.add(String(wish.id));
+  }
+
+  if (wishModalCounter) {
+    wishModalCounter.textContent = `ใบที่ ${currentModalIndex + 1} / ${total}`;
+  }
+
+  const card = document.createElement("div");
+  card.className = [
+    "wish-card",
+    "modal-wish-card",
+    `paper-${wish.paper || "butter"}`,
+    `washi-${wish.washi || "butter"}`,
+    `font-${wish.font || "mali"}`,
+    `align-${wish.align || "center"}`,
+    `size-${wish.size || "md"}`
+  ].join(" ");
+
+  const washi = document.createElement("div");
+  washi.className = "washi-tape";
+  card.appendChild(washi);
+
+  const inner = document.createElement("div");
+  inner.className = "card-inner";
+  const mini = document.createElement("div");
+  mini.className = "card-header-mini";
+  mini.textContent = "🎂 21st Birthday • Sim Xers";
+  const msg = document.createElement("div");
+  msg.className = "card-message";
+  msg.style.color = wish.color || "#2E2522";
+  msg.textContent = wish.message || "";
+  const from = document.createElement("div");
+  from.className = "card-from";
+  from.style.color = wish.color || "#2E2522";
+  from.textContent = `— จาก ${wish.sender || "ไม่ระบุชื่อ"}`;
+  inner.append(mini, msg, from);
+  card.appendChild(inner);
+
+  const layer = document.createElement("div");
+  layer.className = "sticker-layer";
+  const stickers = Array.isArray(wish.stickers) ? wish.stickers : [];
+  stickers.forEach((s) => {
+    if (!s || !s.emoji) return;
+    const sp = document.createElement("span");
+    sp.className = "placed-sticker";
+    sp.textContent = s.emoji;
+    sp.style.left = `${s.x ?? 50}%`;
+    sp.style.top = `${s.y ?? 50}%`;
+    sp.style.setProperty("--rot", `${s.rot || 0}deg`);
+    layer.appendChild(sp);
+  });
+  card.appendChild(layer);
+
+  wishModalStage.innerHTML = "";
+  wishModalStage.appendChild(card);
+  renderModalReactions();
+
+  wishModal.hidden = false;
+  document.body.classList.add("modal-open");
+
+  if (fireConfetti) {
+    launchConfetti(window.innerWidth / 2, window.innerHeight * 0.35, 38);
+  }
+}
+
+function openRandomWish() {
+  if (!wishes.length) {
+    showToast("ยังไม่มีการ์ดให้สุ่มเลยน้า 💌");
+    return;
+  }
+
+  let candidates = wishes
+    .map((w, idx) => ({ w, idx }))
+    .filter(({ w }) => !seenRandomIds.has(String(w.id)));
+
+  if (candidates.length === 0) {
+    seenRandomIds.clear();
+    if (wishes.length > 1) {
+      showToast("สุ่มครบทุกใบแล้ว! เริ่มวนรอบใหม่ 🎉", 2000);
+      candidates = wishes
+        .map((w, idx) => ({ w, idx }))
+        .filter(({ idx }) => idx !== currentModalIndex);
+    } else {
+      candidates = wishes.map((w, idx) => ({ w, idx }));
+    }
+  }
+
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  openWishModal(pick.idx, true);
+}
+
+function closeWishModal() {
+  if (!wishModal) return;
+  wishModal.hidden = true;
+  document.body.classList.remove("modal-open");
+}
+
+if (randomWishBtn) randomWishBtn.addEventListener("click", openRandomWish);
+if (wishModalRandom) wishModalRandom.addEventListener("click", openRandomWish);
+if (wishModalPrev) wishModalPrev.addEventListener("click", () => openWishModal(currentModalIndex - 1, false));
+if (wishModalNext) wishModalNext.addEventListener("click", () => openWishModal(currentModalIndex + 1, false));
+if (wishModalClose) wishModalClose.addEventListener("click", closeWishModal);
+if (wishModalBackdrop) wishModalBackdrop.addEventListener("click", closeWishModal);
+
+window.addEventListener("keydown", (e) => {
+  if (!wishModal || wishModal.hidden) return;
+  if (e.key === "Escape") closeWishModal();
+  else if (e.key === "ArrowLeft") openWishModal(currentModalIndex - 1, false);
+  else if (e.key === "ArrowRight") openWishModal(currentModalIndex + 1, false);
+});
 
 /* Initial Render */
 applyEditorStyleClasses();

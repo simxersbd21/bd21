@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@400;500;600&family=Mali:wght@400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=20261225" />
+  <link rel="stylesheet" href="style.css?v=20261225b" />
 </head>
 <body>
   <!-- Canvas สำหรับ Confetti / พลุกระดาษสี -->
@@ -390,7 +390,13 @@
           <button type="button" class="chip-btn" id="refreshWishesBtn" title="ดึงการ์ดล่าสุด">↻ รีเฟรชการ์ด</button>
         </div>
         <h2 class="section-title">บอร์ดรวมการ์ดอวยพร (<span id="wishCount">0</span> ใบ)</h2>
-        <p class="section-desc">กดส่งหัวใจหรือรีแอคชันให้การ์ดที่ชอบได้เลย!</p>
+        <p class="section-desc">กดสุ่มเปิดอ่านการ์ดแบบป๊อปอัป หรือกดที่การ์ดใบไหนก็ได้เพื่อขยายอ่านชัดๆ — การ์ดทั้งหมดยังอยู่บนบอร์ดครบเหมือนเดิม!</p>
+        <div class="wall-actions">
+          <button type="button" class="btn-primary random-wish-btn" id="randomWishBtn">
+            <span>🎲</span>
+            <span>สุ่มเปิดอ่านการ์ด</span>
+          </button>
+        </div>
       </div>
 
       <div class="wish-board" id="wishBoard">
@@ -403,6 +409,29 @@
     </footer>
   </div>
 
+  <!-- Popup Modal สำหรับสุ่ม/ขยายเปิดอ่านการ์ด (การ์ดยังอยู่บนบอร์ดไม่ถูกลบ) -->
+  <div class="wish-modal" id="wishModal" hidden role="dialog" aria-modal="true" aria-label="เปิดอ่านการ์ดอวยพร">
+    <div class="wish-modal-backdrop" id="wishModalBackdrop"></div>
+    <div class="wish-modal-dialog">
+      <div class="wish-modal-top">
+        <span class="wish-modal-counter" id="wishModalCounter">ใบที่ 1 / 1</span>
+        <button type="button" class="wish-modal-close" id="wishModalClose" aria-label="ปิดหน้าต่างอ่านการ์ด">✕</button>
+      </div>
+
+      <div class="wish-modal-stage" id="wishModalStage">
+        <!-- การ์ดที่สุ่ม/เลือกจะแสดงตรงนี้ -->
+      </div>
+
+      <div class="wish-modal-reactions" id="wishModalReactions"></div>
+
+      <div class="wish-modal-controls">
+        <button type="button" class="chip-btn modal-nav-btn" id="wishModalPrev">← ใบก่อนหน้า</button>
+        <button type="button" class="btn-primary modal-random-btn" id="wishModalRandom">🎲 สุ่มใบใหม่</button>
+        <button type="button" class="chip-btn modal-nav-btn" id="wishModalNext">ใบถัดไป →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- html2canvas สำหรับดาวน์โหลดการ์ดเป็นรูป PNG -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
 
@@ -410,6 +439,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
 
-  <script src="script.js?v=20261225" defer></script>
+  <script src="script.js?v=20261225b" defer></script>
 </body>
 </html>
