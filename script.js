@@ -671,6 +671,41 @@ function saveLocalWishes(list) {
 
 let wishes = [];
 
+const FIRESTORE_CACHE_KEY = "simxers_bd21_cache_v1";
+const CACHE_TTL_MS = 5 * 60 * 1000; // แคช 5 นาที เพื่อประหยัดโควตาอ่านฟรีของ Firebase
+const refreshWishesBtn = document.getElementById("refreshWishesBtn");
+
+function readFirestoreCache() {
+  try {
+    const raw = localStorage.getItem(FIRESTORE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.wishes) && parsed.wishes.length > 0) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function writeFirestoreCache(list) {
+  try {
+    localStorage.setItem(
+      FIRESTORE_CACHE_KEY,
+      JSON.stringify({ updatedAt: Date.now(), wishes: list })
+    );
+  } catch {}
+}
+
+function formatShortTime(ms) {
+  try {
+    return new Intl.DateTimeFormat("th-TH", { hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+  } catch {
+    return "";
+  }
+}
+
 function toMillis(value) {
   if (!value) return 0;
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
@@ -680,34 +715,77 @@ function toMillis(value) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function fetchWishes() {
-  if (firestoreDb) {
-    // ดึงทั้งหมดโดยไม่ใช้ orderBy เพื่อไม่ให้ Firestore ซ่อนการ์ดเก่าที่ไม่มีฟิลด์ createdAt
-    // แล้วนำมาเรียงใหม่-เก่าฝั่งหน้าเว็บแทน
-    firestoreDb
-      .collection(FIRESTORE_COLLECTION)
-      .onSnapshot(
-        (snap) => {
-          if (snap.empty) {
-            wishes = SAMPLE_WISHES.slice();
-          } else {
-            wishes = snap.docs
-              .map((doc) => ({ ...doc.data(), id: doc.id }))
-              .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
-          }
-          renderWishWall();
-        },
-        (err) => {
-          console.warn("ดึงข้อมูล Firestore แบบ Realtime ไม่สำเร็จ ใช้ localStorage แทน:", err);
-          if (storageBadge) storageBadge.textContent = "เชื่อมต่อออนไลน์ขัดข้อง (ใช้ข้อมูลในเครื่อง)";
-          wishes = loadLocalWishes();
-          renderWishWall();
-        }
-      );
+async function fetchWishes(forceRefresh = false) {
+  if (!firestoreDb) {
+    wishes = loadLocalWishes();
+    renderWishWall();
     return;
   }
-  wishes = loadLocalWishes();
-  renderWishWall();
+
+  // แสดงข้อมูลจากแคชทันทีถ้ามี เพื่อลดจำนวนการโหลดซ้ำและไม่ให้หน้าเว็บว่าง
+  const cached = readFirestoreCache();
+  if (cached) {
+    wishes = cached.wishes;
+    renderWishWall();
+    const isFresh = Date.now() - cached.updatedAt < CACHE_TTL_MS;
+    if (!forceRefresh && isFresh) {
+      if (storageBadge) {
+        storageBadge.textContent = `🟢 ออนไลน์ (ซิงก์ล่าสุด ${formatShortTime(cached.updatedAt)})`;
+      }
+      return;
+    }
+  }
+
+  if (refreshWishesBtn) refreshWishesBtn.disabled = true;
+
+  try {
+    // ใช้ .get() แทน onSnapshot เพื่อประหยัดโควตาอ่านฟรี 50,000 ครั้ง/วันของ Firebase
+    // และไม่ใช้ orderBy เพื่อไม่ให้ซ่อนการ์ดเก่าที่ไม่มีฟิลด์ createdAt
+    const snap = await firestoreDb.collection(FIRESTORE_COLLECTION).get();
+    if (snap.empty) {
+      wishes = SAMPLE_WISHES.slice();
+    } else {
+      wishes = snap.docs
+        .map((doc) => ({ ...doc.data(), id: doc.id }))
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+      writeFirestoreCache(wishes);
+    }
+    if (storageBadge) {
+      storageBadge.textContent = `🟢 ออนไลน์ (อัปเดตเมื่อ ${formatShortTime(Date.now())})`;
+    }
+    renderWishWall();
+    if (forceRefresh) showToast("อัปเดตการ์ดล่าสุดแล้ว! 💛", 1800);
+  } catch (err) {
+    console.warn("ดึงข้อมูล Firestore ไม่สำเร็จ:", err);
+    const isQuota =
+      err && (err.code === "resource-exhausted" || String(err.message || "").includes("Quota"));
+
+    if (cached && cached.wishes.length > 0) {
+      wishes = cached.wishes;
+      if (storageBadge) {
+        storageBadge.textContent = isQuota
+          ? "⏳ โควตาอ่านวันนี้เต็มชั่วคราว (แสดงการ์ดที่บันทึกไว้ล่าสุด • รีเซ็ต ~15:00 น.)"
+          : "⚠️ เชื่อมต่อขัดข้อง (แสดงการ์ดที่บันทึกไว้ล่าสุด)";
+      }
+    } else {
+      wishes = loadLocalWishes();
+      if (storageBadge) {
+        storageBadge.textContent = isQuota
+          ? "⏳ มีคนเข้าชมครบโควตาฟรีวันนี้แล้ว (รีเซ็ต ~15:00 น.) การ์ดทั้งหมดปลอดภัยในระบบ!"
+          : "⚠️ เชื่อมต่อออนไลน์ขัดข้อง (ใช้ข้อมูลตัวอย่างชั่วคราว)";
+      }
+    }
+    renderWishWall();
+    if (forceRefresh) {
+      showToast(isQuota ? "โควตาเข้าชมวันนี้เต็มชั่วคราว รีเซ็ต ~15:00 น. น้า 💛" : "รีเฟรชไม่สำเร็จ ลองใหม่อีกครั้ง", 2600);
+    }
+  } finally {
+    if (refreshWishesBtn) refreshWishesBtn.disabled = false;
+  }
+}
+
+if (refreshWishesBtn) {
+  refreshWishesBtn.addEventListener("click", () => fetchWishes(true));
 }
 
 function formatThaiDate(value) {
@@ -837,6 +915,7 @@ async function handleReaction(wishId, key) {
   renderWishWall();
 
   if (firestoreDb) {
+    writeFirestoreCache(wishes);
     if (!wishId.startsWith("sample-")) {
       try {
         await firestoreDb
@@ -883,8 +962,12 @@ if (submitCardBtn) {
 
     if (firestoreDb) {
       try {
-        // onSnapshot จะอัปเดตบอร์ดให้ทุกคนทันทีแบบ Realtime
-        await firestoreDb.collection(FIRESTORE_COLLECTION).add(newWish);
+        const docRef = await firestoreDb.collection(FIRESTORE_COLLECTION).add(newWish);
+        const savedWish = { ...newWish, id: docRef.id };
+        const cleanCurrent = wishes.filter((w) => !String(w.id || "").startsWith("sample-"));
+        wishes = [savedWish, ...cleanCurrent];
+        writeFirestoreCache(wishes);
+        renderWishWall();
       } catch (err) {
         console.warn("บันทึก Firestore ไม่สำเร็จ จะเก็บใน localStorage แทน:", err);
         const localWish = { id: `wish-${Date.now()}`, ...newWish };

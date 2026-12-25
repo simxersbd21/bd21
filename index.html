@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@400;500;600&family=Mali:wght@400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261225" />
 </head>
 <body>
   <!-- Canvas สำหรับ Confetti / พลุกระดาษสี -->
@@ -387,6 +387,7 @@
         <div class="wall-top-row">
           <span class="section-badge">💌 Wish Wall</span>
           <span class="storage-badge" id="storageBadge">กำลังเชื่อมต่อบอร์ดออนไลน์...</span>
+          <button type="button" class="chip-btn" id="refreshWishesBtn" title="ดึงการ์ดล่าสุด">↻ รีเฟรชการ์ด</button>
         </div>
         <h2 class="section-title">บอร์ดรวมการ์ดอวยพร (<span id="wishCount">0</span> ใบ)</h2>
         <p class="section-desc">กดส่งหัวใจหรือรีแอคชันให้การ์ดที่ชอบได้เลย!</p>
@@ -409,6 +410,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
 
-  <script src="script.js" defer></script>
+  <script src="script.js?v=20261225" defer></script>
 </body>
 </html>

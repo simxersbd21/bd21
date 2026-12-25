@@ -1,4 +1,4 @@
-# Sim Xers — 21st Birthday Card Maker & Wish Wall 🎂🦆
+# Sim Xers — 21st Birthday Card Maker & Wish Wall 🎂🐣
 
 หน้าเว็บแต่งการ์ดวันเกิด DIY และบอร์ดรวมคำอวยพรอายุครบ 21 ปี สำหรับสตรีมเมอร์ **Sim Xers (น้องซิม)** (6 มกราคม)
 
